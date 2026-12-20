@@ -19,7 +19,7 @@ const I = {
 };
 
 /* ---------- Données de référence ---------- */
-const CATS = ['Entrée', 'Plat', 'Soupe', 'Dessert', 'Apéro', 'Boisson', 'Autre'];
+const CATS = ['Entrée', 'Plat', 'Soupe', 'Dessert', 'Apéro', 'Boisson', 'Base', 'Autre'];
 const MAIN_CATS = ['Plat', 'Soupe', 'Entrée', 'Autre'];
 const EQUIP = ['Four', 'Plaques', 'Micro-ondes', 'Robot cuiseur', 'Friteuse à air', 'Mixeur', 'Barbecue'];
 const DIETS = [['vege', 'Végétarien'], ['porc', 'Sans porc'], ['gluten', 'Sans gluten'], ['lactose', 'Sans lactose']];
@@ -43,14 +43,16 @@ const rayonOf = name => { const n = ' ' + norm(name) + ' '; for (const [k, r] of
 
 /* ---------- Quantités ---------- */
 const QRE = /^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|½|¼|¾)(\s*)(.*)$/;
-const UNITS = ['cuillères à soupe', 'cuillère à soupe', 'cuilleres a soupe', 'cuillere a soupe', 'cuillères à café', 'cuillère à café', 'cuilleres a cafe', 'cuillere a cafe', 'c. à soupe', 'c. a soupe', 'c. à café', 'c. a cafe', 'c.à.s.', 'c.à.s', 'c.à.c.', 'c.à.c', 'c.s.', 'c.c.', 'cas', 'cac', 'cs', 'cc', 'kg', 'g', 'mg', 'cl', 'ml', 'dl', 'l', 'pincées', 'pincée', 'gousses', 'gousse', 'tranches', 'tranche', 'boîtes', 'boîte', 'sachets', 'sachet', 'bottes', 'botte', 'brins', 'brin', 'branches', 'branche', 'feuilles', 'feuille', 'verres', 'verre', 'tasses', 'tasse', 'pots', 'pot', 'morceaux', 'morceau', 'filets', 'filet', 'poignées', 'poignée', 'tiges', 'tige'].sort((a, b) => b.length - a.length);
-const UNIT_KEY = u => { const n = norm(u).replace(/\./g, '').replace(/\s+/g, ' '); if (/^(cuilleres? a soupe|c a soupe|cas|cs|c ?a ?s)$/.test(n)) return 'cas'; if (/^(cuilleres? a cafe|c a cafe|cac|cc|c ?a ?c)$/.test(n)) return 'cac'; return n.replace(/(x|s)$/, ''); };
+const UNITS = ['cuillères à soupe', 'cuillère à soupe', 'cuilleres a soupe', 'cuillere a soupe', 'cuillères à café', 'cuillère à café', 'cuilleres a cafe', 'cuillere a cafe', 'cuil. à soupe', 'cuil. à café', 'cuillers à soupe', 'cuiller à soupe', 'c à s', 'c à c', 'c. à s.', 'c. à c.', 'grammes', 'gramme', 'gr', 'litres', 'litre', 'c. à soupe', 'c. a soupe', 'c. à café', 'c. a cafe', 'c.à.s.', 'c.à.s', 'c.à.c.', 'c.à.c', 'c.s.', 'c.c.', 'cas', 'cac', 'cs', 'cc', 'kg', 'g', 'mg', 'cl', 'ml', 'dl', 'l', 'pincées', 'pincée', 'gousses', 'gousse', 'tranches', 'tranche', 'boîtes', 'boîte', 'sachets', 'sachet', 'bottes', 'botte', 'brins', 'brin', 'branches', 'branche', 'feuilles', 'feuille', 'verres', 'verre', 'tasses', 'tasse', 'pots', 'pot', 'morceaux', 'morceau', 'filets', 'filet', 'poignées', 'poignée', 'tiges', 'tige'].sort((a, b) => b.length - a.length);
+const UNIT_KEY = u => { const n = norm(u).replace(/\./g, '').replace(/\s+/g, ' '); if (/^(cuill?e(re|r)s?|cuil|c) ?a ?(soupe|s)$|^(cas|cs)$/.test(n)) return 'cas'; if (/^(cuill?e(re|r)s?|cuil|c) ?a ?(cafe|c)$|^(cac|cc)$/.test(n)) return 'cac'; if (/^(gr|grammes?)$/.test(n)) return 'g'; if (/^litres?$/.test(n)) return 'l'; return n.replace(/(x|s)$/, ''); };
 const toNum = s => { s = s.trim(); if (s === '½') return .5; if (s === '¼') return .25; if (s === '¾') return .75; if (s.includes('/')) { let t = 0; for (const x of s.split(/\s+/)) { if (x.includes('/')) { const [a, b] = x.split('/'); t += (+a) / (+b); } else t += +x; } return t; } return parseFloat(s.replace(',', '.')); };
 const FR = { .25: '¼', .5: '½', .75: '¾' };
 const fmt = n => { let r; if (n >= 50) r = Math.round(n / 5) * 5; else if (n >= 10) r = Math.round(n); else if (n >= 1) r = Math.round(n * 2) / 2; else { r = Math.max(.25, Math.round(n * 4) / 4); if (FR[r]) return FR[r]; } return String(r).replace('.', ','); };
+const RRE = /^\s*(\d+(?:[.,]\d+)?)\s*(?:à|a|-|–)\s*(\d+(?:[.,]\d+)?)(?![\/\d])(\s*)(.*)$/;
 function parseLine(line) {
-  const m = String(line).match(QRE);
-  const qty = m ? toNum(m[1]) : null;
+  const rg = String(line).match(RRE);
+  const m = rg ? [rg[0], rg[1], rg[3], rg[4]] : String(line).match(QRE);
+  const qty = m ? toNum(m[1]) : null, qty2 = rg ? toNum(rg[2]) : null;
   const rest = m ? (m[2] + m[3]).trim() : String(line).trim();
   let unit = '', name = rest;
   const nr = norm(rest);
@@ -60,9 +62,11 @@ function parseLine(line) {
   }
   name = name.replace(/^\s*(de |d'|d’|des |du )/i, '').trim();
   const nameKey = norm(name).replace(/\(.*?\)/g, '').replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean).map(w => w.replace(/(s|x)$/, '')).join(' ');
-  return { qty: Number.isFinite(qty) ? qty : null, unit, unitKey: unit ? UNIT_KEY(unit) : '', name, rest, key: (unit ? UNIT_KEY(unit) : '') + '|' + nameKey };
+  return { qty: Number.isFinite(qty) ? qty : null, qty2: Number.isFinite(qty2) ? qty2 : null, unit, unitKey: unit ? UNIT_KEY(unit) : '', name, rest, key: (unit ? UNIT_KEY(unit) : '') + '|' + nameKey };
 }
-const scaleText = (line, f) => { const p = parseLine(line); return p.qty == null ? { q: '', t: p.rest } : { q: fmt(p.qty * f), t: p.rest }; };
+const METRIC = ['g', 'kg', 'mg', 'cl', 'ml', 'dl', 'l'];
+const down = (q, uk, rest) => uk === 'kg' && q < 1 ? [q * 1000, rest.replace(/^\s*kg/i, 'g')] : uk === 'l' && q < 1 ? [q * 100, rest.replace(/^\s*(litres?|l)\b/i, 'cl')] : [q, rest];
+const scaleText = (line, f) => { const p = parseLine(line); if (p.qty == null) return { q: '', t: p.rest }; const [a, t] = down(p.qty * f, p.unitKey, p.rest), m = a / (p.qty * f); return { q: fmt(a) + (p.qty2 != null ? ' à ' + fmt(p.qty2 * f * m) : ''), t }; };
 
 /* ---------- Illustrations par défaut ---------- */
 const ILLU = {
@@ -74,6 +78,7 @@ const ILLU = {
   'Boisson': ['#ffd9c7', '<rect x="32" y="34" width="30" height="36" rx="6" fill="#fff"/><path d="M62 42h4a7 7 0 0 1 0 14h-4" stroke="#fff" stroke-width="5" fill="none"/><rect x="32" y="40" width="30" height="8" fill="#e94b2b"/><path d="M41 28c-3-4 3-6 0-10M51 28c-3-4 3-6 0-10" stroke="#1f5c50" stroke-width="3" fill="none" stroke-linecap="round"/>'],
   'Autre': ['#ffe7a3', '<circle cx="50" cy="52" r="22" fill="#fff"/><circle cx="50" cy="52" r="14" fill="none" stroke="#f0e2c0" stroke-width="3"/><path d="M20 34v14a4 4 0 0 0 4 4v18M16 34v10M24 34v10" stroke="#1f5c50" stroke-width="3" stroke-linecap="round"/><path d="M80 34c-5 3-6 10-6 18h6v18" stroke="#1f5c50" stroke-width="3" stroke-linecap="round" fill="none"/>']
 };
+ILLU['Base'] = ['#d6e6f5', ILLU['Autre'][1]];
 const illu = cat => { const [bg, p] = ILLU[cat] || ILLU['Autre']; return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bg}"/>${p}</svg>`; };
 const photo = r => r && r.photo ? `<img src="${esc(r.photo)}" alt="">` : illu(r && r.cat);
 
@@ -86,6 +91,7 @@ const DEF_FOYER = { adults: 2, kids: 0, diets: [], dislikes: [], equip: ['Four',
 const S = { recipes: [], shop: [], plan: {}, foyer: { ...DEF_FOYER } };
 const save = k => dbPut(k, S[k]);
 
+const isSub = l => /:\s*$/.test(l) && l.length <= 60 && !/^\s*[\d½¼¾]/.test(l);
 function cleanRecipe(r) {
   return {
     id: String(r.id || uid()), title: String(r.title || 'Sans titre'), cat: CATS.includes(r.cat) ? r.cat : 'Autre',
@@ -305,7 +311,7 @@ function openRecipe(id, p, keep) {
   const r = S.recipes.find(x => x.id === id); if (!r) return;
   openId = id; if (!keep) { parts = p || +r.servings || people(); tab = 'ing'; }
   const f = r.servings ? parts / r.servings : 1;
-  const ings = r.ingredients.map((l, i) => { const s = scaleText(l, f); return `<li><input type="checkbox" id="ci${i}"><label for="ci${i}">${s.q ? `<b>${esc(s.q)}</b> ` : ''}${esc(s.t)}</label></li>`; }).join('');
+  const ings = r.ingredients.map((l, i) => { if (isSub(l)) return `<li class="sub">${esc(l.replace(/\s*:\s*$/, ''))}</li>`; const s = scaleText(l, f); return `<li><input type="checkbox" id="ci${i}"><label for="ci${i}">${s.q ? `<b>${esc(s.q)}</b> ` : ''}${esc(s.t)}</label></li>`; }).join('');
   const tags = [r.cat, isVege(r) ? 'Végé' : ''].filter(Boolean).join(' · ');
   showLayer(`<div class="inner">
     <div class="band" style="padding-bottom:46px">
@@ -319,7 +325,7 @@ function openRecipe(id, p, keep) {
         <div class="stepper"><button data-a="minus" aria-label="Moins de parts">−</button><span><b>${parts}</b><p>parts</p></span><button class="plus" data-a="plus" aria-label="Plus de parts">+</button></div>
       </div>
       <div class="seg"><button data-a="tab-ing" aria-pressed="${tab === 'ing'}">Ingrédients</button><button data-a="tab-steps" aria-pressed="${tab === 'steps'}">Étapes</button></div>
-      ${tab === 'ing' ? `<ul class="ings">${ings || '<li class="mute">Aucun ingrédient</li>'}</ul>` : `<ol class="steps">${r.steps.map(s => `<li><span>${esc(s)}</span></li>`).join('') || '<li class="mute">Aucune étape</li>'}</ol>`}
+      ${tab === 'ing' ? `<ul class="ings">${ings || '<li class="mute">Aucun ingrédient</li>'}</ul>` : `<ol class="steps">${r.steps.map(s => isSub(s) ? `<li class="sub">${esc(s.replace(/\s*:\s*$/, ''))}</li>` : `<li><span>${esc(s)}</span></li>`).join('') || '<li class="mute">Aucune étape</li>'}</ol>`}
       ${r.notes ? `<div class="card notes"><b>Notes</b><p>${esc(r.notes)}</p></div>` : ''}
       <div class="more"><button class="btn" data-a="plan">Ajouter au menu</button><button class="btn" data-a="edit">Modifier</button><button class="btn ghost danger" data-a="del">Supprimer</button></div>
     </div>
@@ -331,17 +337,20 @@ function openRecipe(id, p, keep) {
 let stepI = 0;
 function stepIngredients(r, i, f) {
   const t = ' ' + norm(r.steps[i]) + ' ';
-  return r.ingredients.filter(l => { const words = norm(parseLine(l).name).replace(/\(.*?\)/g, '').split(/[^a-z']+/).filter(w => w.length > 3 && !['frais', 'fraiche', 'grosse', 'petite', 'petit', 'gros', 'bien', 'mure', 'mures', 'soupe', 'cafe'].includes(w)); return words.slice(0, 2).some(w => t.includes(w.replace(/(s|x)$/, ''))); }).map(l => scaleText(l, f));
+  return r.ingredients.filter(l => !isSub(l)).filter(l => { const words = norm(parseLine(l).name).replace(/\(.*?\)/g, '').split(/[^a-z']+/).filter(w => w.length > 3 && !['frais', 'fraiche', 'grosse', 'petite', 'petit', 'gros', 'bien', 'mure', 'mures', 'soupe', 'cafe'].includes(w)); return words.slice(0, 2).some(w => t.includes(w.replace(/(s|x)$/, ''))); }).map(l => scaleText(l, f));
 }
 function openCook(i) {
-  const r = S.recipes.find(x => x.id === openId); if (!r || !r.steps.length) return;
+  const r0 = S.recipes.find(x => x.id === openId); if (!r0) return;
+  const secs = []; let sec = ''; const steps = [];
+  for (const l of r0.steps) { if (isSub(l)) sec = l.replace(/\s*:\s*$/, ''); else { steps.push(l); secs.push(sec); } }
+  if (!steps.length) return; const r = { ...r0, steps };
   stepI = Math.max(0, Math.min(i, r.steps.length - 1));
   const f = r.servings ? parts / r.servings : 1, n = r.steps.length;
   const need = stepIngredients(r, stepI, f), bgs = ['#ffd9c7', '#ffe7a3', '#bfe6d6', '#f9d4dc'];
   showLayer(`<div class="inner cook"><div class="pad" style="padding-top:calc(20px + var(--safeT))">
     <div class="row center gap8" style="gap:12px"><button class="glass round" data-a="cookclose" aria-label="Quitter le mode cuisine">${SVG(I.close)}</button><div><p class="small" style="color:var(--mint)">${esc(r.title)} · ${parts} parts</p><p style="font-size:18px;font-weight:700">Étape ${stepI + 1} sur ${n}</p></div></div>
     <div class="segs" style="grid-template-columns:repeat(${Math.min(n, 12)},minmax(0,1fr))">${r.steps.slice(0, 12).map((_, j) => `<i class="${j <= stepI ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="stepcard"><p class="big">${esc(r.steps[stepI])}</p>${need.length ? `<p class="need">Pour cette étape</p><div class="chips wrapc">${need.map((s, j) => `<span style="background:${bgs[j % 4]}">${s.q ? `<b>${esc(s.q)}</b> ` : ''}${esc(s.t)}</span>`).join('')}</div>` : ''}</div>
+    <div class="stepcard">${secs[stepI] ? `<p class="need" style="margin:0 0 8px">${esc(secs[stepI])}</p>` : ''}<p class="big">${esc(r.steps[stepI])}</p>${need.length ? `<p class="need">Pour cette étape</p><div class="chips wrapc">${need.map((s, j) => `<span style="background:${bgs[j % 4]}">${s.q ? `<b>${esc(s.q)}</b> ` : ''}${esc(s.t)}</span>`).join('')}</div>` : ''}</div>
     ${stepI < n - 1 ? `<div class="nextbox"><span>${stepI + 2}</span><p><b>Ensuite :</b> ${esc(r.steps[stepI + 1])}</p></div>` : `<div class="nextbox"><span>✓</span><p><b>Dernière étape.</b> Bon appétit !</p></div>`}
     <p class="awake" id="awake" hidden>${SVG(I.sun)}L'écran reste allumé</p>
   </div>
@@ -484,16 +493,16 @@ function compress(file) {
 function addItems(list, f, src, auto) {
   let n = 0;
   for (const line of list) {
-    const p = parseLine(line); if (!p.rest) continue;
-    const qty = p.qty == null ? null : p.qty * f;
+    if (isSub(line)) continue; const p = parseLine(line); if (!p.rest) continue;
+    const qty = p.qty == null ? null : (p.qty2 != null ? p.qty2 : p.qty) * f;
     const ex = S.shop.find(x => !x.done && x.key === p.key && ((x.qty == null) === (qty == null)));
     if (ex) { if (qty != null) ex.qty += qty; if (!ex.src.includes(src)) ex.src.push(src); ex.auto = ex.auto && auto; }
-    else S.shop.push({ id: uid(), key: p.key, qty, rest: p.rest, rayon: rayonOf(p.name), done: false, src: src ? [src] : [], auto, whole: !p.unitKey });
+    else S.shop.push({ id: uid(), key: p.key, qty, rest: p.rest, rayon: rayonOf(p.name), done: false, src: src ? [src] : [], auto, whole: !METRIC.includes(p.unitKey) && !['cas', 'cac', 'tasse', 'verre'].includes(p.unitKey) });
     n++;
   }
   return n;
 }
-const itemText = x => (x.qty != null ? fmt(x.whole ? Math.max(1, Math.ceil(x.qty - 0.01)) : x.qty) + ' ' : '') + x.rest;
+const itemText = x => { if (x.qty == null) return x.rest; if (x.whole) return Math.max(1, Math.ceil(x.qty - 0.01)) + ' ' + x.rest; const [q, t] = down(x.qty, x.key.split('|')[0], x.rest); return fmt(q) + ' ' + t; };
 function renderShop() {
   const tot = S.shop.length, done = S.shop.filter(x => x.done).length, pct = tot ? Math.round(done / tot * 100) : 0;
   $('#shopSub').textContent = tot ? `${tot} article${tot > 1 ? 's' : ''} · ${done} dans le panier` : 'Liste vide';
