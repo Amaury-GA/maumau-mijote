@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#d2401f"/>
-  <ellipse cx="256" cy="372" rx="150" ry="26" fill="#a3300f"/>
-  <path d="M96 250h320c0 84-62 130-160 130S96 334 96 250z" fill="#ffffff"/>
-  <path d="M96 250h320c-4 20-12 36-24 50H120c-12-14-20-30-24-50z" fill="#f1e6e0"/>
-  <rect x="86" y="236" width="340" height="24" rx="12" fill="#ffffff"/>
-  <path d="M190 200c-20-30 20-50 0-90M256 200c-20-30 20-50 0-90M322 200c-20-30 20-50 0-90" stroke="#f4b41a" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <rect width="512" height="512" fill="#1f5c50"/>
+  <circle cx="256" cy="270" r="170" fill="#ffd9c7"/>
+  <path d="M150 250h212v92a52 52 0 0 1-52 52H202a52 52 0 0 1-52-52z" fill="#1f5c50"/>
+  <rect x="112" y="262" width="46" height="24" rx="12" fill="#1f5c50"/>
+  <rect x="354" y="262" width="46" height="24" rx="12" fill="#1f5c50"/>
+  <rect x="132" y="212" width="248" height="36" rx="18" fill="#e94b2b"/>
+  <circle cx="256" cy="198" r="17" fill="#e94b2b"/>
+  <path d="M206 160c-15-20 15-30 0-50M256 150c-15-20 15-30 0-50M306 160c-15-20 15-30 0-50" stroke="#ffffff" stroke-width="16" fill="none" stroke-linecap="round"/>
 </svg>
