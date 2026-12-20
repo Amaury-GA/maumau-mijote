@@ -222,7 +222,7 @@ function renderMenu() {
       <button class="ph" data-a="open" data-s="${esc(e.slot)}" aria-label="Ouvrir ${esc(e.r.title)}">${photo(e.r)}</button>
       <div class="tx"><span class="tag" style="background:${tags[i % 4]}">${DAYS[e.day]} ${e.meal}</span>
         <button class="t" data-a="open" data-s="${esc(e.slot)}">${esc(e.r.title)}</button>
-        <p class="i">${esc(e.r.ingredients.slice(0, 4).map(l => parseLine(l).name).filter(Boolean).join(', '))}</p>
+        <p class="i">${esc(e.r.ingredients.filter(l => !isSub(l)).slice(0, 4).map(l => parseLine(l).name).filter(Boolean).join(', '))}</p>
         <div class="acts"><button class="pill" data-a="swap" data-s="${esc(e.slot)}">${SVG(I.swap)}Remplacer</button><button class="pill" data-a="parts" data-s="${esc(e.slot)}">${e.parts} parts</button><button class="pill ic" data-a="del" data-s="${esc(e.slot)}" aria-label="Retirer ${esc(e.r.title)} du menu">${SVG(I.trash)}</button></div>
       </div></div>`).join('');
   }
