@@ -399,7 +399,7 @@ async function start(data){db=await openDB();
  show(location.hash.slice(1)||'recettes');
  if(data&&data.ed){openEditor(data.ed.id?S.recipes.find(x=>x.id===data.ed.id)||null:null,data.ed.v)}else if(data&&data.open)openRecipe(data.open);
  window.claude?.hot?.snapshot?.(()=>({open:openId,ed:editing&&$('#fTitle')?{id:editing.id,v:readForm()}:null}));
- try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+ try{if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
