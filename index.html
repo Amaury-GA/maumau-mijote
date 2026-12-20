@@ -80,8 +80,15 @@
     </div>
     <div class="pad">
       <div class="card overlap" id="people"></div>
+      <h3>Ma semaine type</h3>
+      <div class="card" id="week"></div>
       <h3>Régime</h3><div class="chips wrapc" id="diets"></div>
+      <h3>À retirer des recettes</h3>
+      <p class="small mute" style="margin:-4px 0 8px">Barrés dans les fiches et jamais ajoutés aux courses. La recette reste proposée.</p>
+      <div class="chips wrapc" id="removeList"></div>
+      <form class="addrow mini" id="removeForm"><input id="removeIn" placeholder="Ex. oignon" aria-label="Ingrédient à retirer" autocomplete="off"><button class="addbtn" type="submit" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
       <h3>Je n'aime pas</h3>
+      <p class="small mute" style="margin:-4px 0 8px">Les recettes qui en contiennent ne sont plus proposées dans le menu.</p>
       <div class="chips wrapc" id="dislikes"></div>
       <form class="addrow mini" id="dislikeForm"><input id="dislikeIn" placeholder="Ex. coriandre" aria-label="Ingrédient à éviter" autocomplete="off"><button class="addbtn" type="submit" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
       <h3>Équipement</h3><div class="chips wrapc" id="equip"></div>

@@ -218,3 +218,14 @@ nav.tabs a span{display:block;line-height:1}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;top:calc(14px + var(--safeT));background:var(--ink);color:#fff;border-radius:16px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .toast span{min-width:0}.toast button{flex:none;border:0;background:var(--butter);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;min-height:40px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* semaine type, ingrédients retirés */
+.wday{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--chip)}
+.wday:first-of-type{margin-top:10px}
+.wday select{min-height:40px;border:1.5px solid #d7e7e0;border-radius:12px;padding:0 8px;background:#fbfdfc;font-size:14px}
+.wday.off b{color:var(--mute);font-weight:500}
+.wday .chip{font-size:13px;padding:0 10px;min-height:36px}
+.wday .chip:disabled{opacity:.35}
+.ings li.rm{color:var(--mute);justify-content:space-between}
+.ings li.rm span{text-decoration:line-through;padding:8px 0 8px 34px}
+.ings li.rm em{font-style:normal;font-size:12px;background:var(--chip);border-radius:999px;padding:2px 8px}
