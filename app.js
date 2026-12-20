@@ -473,8 +473,8 @@ function parseRecipeText(txt) {
     if (!raw) continue;
     const l = raw.replace(/\s+/g, ' ');
     const pers = l.match(/(?:pour\s+)?(\d+)\s*(personnes?|pers\.?|parts?|portions?|couverts?)/i);
-    if (/temps de pr[ée]paration|^pr[ée]paration\s*:\s*\d/i.test(l)) { out.prep = mins(l); continue; }
-    if (/temps de cuisson|^cuisson\s*:/i.test(l)) { out.cook = mins(l); continue; }
+    if (/^(temps de )?pr[ée]paration\s*:\s*\d|^temps de pr[ée]paration\b.{0,20}\d/i.test(l)) { out.prep = mins(l); continue; }
+    if (/^(temps de )?cuisson\s*:\s*\d|^temps de cuisson\b.{0,20}\d/i.test(l)) { out.cook = mins(l); continue; }
     if (isIngH(l)) { mode = 'ing'; const after = l.replace(/^(les\s+)?ingr[ée]dients?\s*(\(.*?\))?\s*:?/i, '').trim(); if (pers) out.servings = +pers[1]; if (after && !pers) out.ingredients.push(after); continue; }
     if (isStepH(l)) { mode = 'steps'; continue; }
     if (isNoteH(l)) { mode = 'notes'; const after = l.replace(/^(notes?|astuces?|conseils?)\s*:?/i, '').trim(); if (after) out.notes.push(after); continue; }
