@@ -80,7 +80,38 @@ const ILLU = {
 };
 ILLU['Base'] = ['#d6e6f5', ILLU['Autre'][1]];
 const illu = cat => { const [bg, p] = ILLU[cat] || ILLU['Autre']; return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bg}"/>${p}</svg>`; };
-const photo = r => r && r.photo ? `<img src="${esc(r.photo)}" alt="">` : illu(r && r.cat);
+const MOTIF = {
+  poisson: '<path d="M22 50c9-13 28-17 42-8l13-9v34l-13-9c-14 9-33 5-42-8z" fill="#fff"/><circle cx="33" cy="48" r="3.2" fill="#1f5c50"/><path d="M45 41c4 6 4 12 0 18" stroke="#e94b2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M54 44v12" stroke="#d9e4e0" stroke-width="2.5" stroke-linecap="round"/>',
+  poulet: '<ellipse cx="57" cy="42" rx="19" ry="14" transform="rotate(-35 57 42)" fill="#e8b25a"/><path d="M49 36c4-5 11-6 15-3" stroke="#ffe7a3" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M45 54 31 68" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="27" cy="67" r="5" fill="#fff"/><circle cx="32" cy="72" r="5" fill="#fff"/>',
+  viande: '<path d="M27 46c2-13 23-17 35-11 13 6 15 21 7 29-9 9-29 10-37 2-5-5-7-13-5-20z" fill="#c8553d"/><path d="M34 47c2-8 15-11 23-7 8 4 9 13 3 19" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="59" cy="51" r="4.5" fill="#fff"/>',
+  pates: '<path d="M22 52h56a28 22 0 0 1-56 0z" fill="#fff"/><path d="M29 51c4-9 8 0 12-8s8 0 12-8 8 0 12-6" stroke="#e8b25a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M35 52c4-7 8 0 12-7s8 0 12-6 6 1 9-2" stroke="#f3cf73" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="45" cy="49" r="4" fill="#e94b2b"/><circle cx="58" cy="50" r="2.5" fill="#4f8a5c"/><path d="M70 20v24M66 20v8a4 4 0 0 0 8 0v-8" stroke="#1f5c50" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  gratin: '<rect x="13" y="48" width="10" height="6" rx="3" fill="#1f5c50"/><rect x="77" y="48" width="10" height="6" rx="3" fill="#1f5c50"/><rect x="20" y="42" width="60" height="26" rx="13" fill="#1f5c50"/><ellipse cx="50" cy="47" rx="27" ry="9" fill="#ffe7a3"/><circle cx="38" cy="46" r="4" fill="#e8b25a"/><circle cx="51" cy="49" r="5" fill="#e8b25a"/><circle cx="62" cy="45" r="3.5" fill="#e8b25a"/><circle cx="45" cy="44" r="2" fill="#c98f3c"/>',
+  riz: '<path d="M22 52h56a28 22 0 0 1-56 0z" fill="#1f5c50"/><path d="M26 52c2-14 46-14 48 0z" fill="#fff"/><circle cx="42" cy="46" r="3" fill="#4f8a5c"/><circle cx="54" cy="44" r="3" fill="#e94b2b"/><circle cx="60" cy="48" r="2.5" fill="#ffd45e"/><path d="M58 22 76 46M64 20 80 44" stroke="#e8b25a" stroke-width="3" stroke-linecap="round"/>',
+  coquille: '<path d="M50 72 23 46a27 27 0 0 1 54 0z" fill="#ffd9c7"/><path d="M50 72 23 46a27 27 0 0 1 54 0z" fill="none" stroke="#e98b2b" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 70V22M50 70 33 27M50 70 67 27M50 70 25 38M50 70 75 38" stroke="#e98b2b" stroke-width="2.5"/><rect x="42" y="70" width="16" height="7" rx="3" fill="#e98b2b"/>',
+  chocolat: '<rect x="30" y="24" width="40" height="52" rx="4" fill="#7a4a2e"/><path d="M30 41h40M30 58h40M50 24v34" stroke="#5e3721" stroke-width="3"/><path d="M28 56h44v22H28z" fill="#e94b2b"/><path d="M28 56h44" stroke="#fff" stroke-width="3"/>',
+  crepe: '<ellipse cx="50" cy="60" rx="31" ry="10" fill="#fff"/><path d="M27 58 50 30l23 28z" fill="#e8b25a"/><path d="M34 54 50 35l16 19z" fill="#ffe7a3"/><circle cx="62" cy="38" r="6" fill="#e94b2b"/><path d="M62 32c1-3 3-4 5-4" stroke="#4f8a5c" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+  cookie: '<circle cx="46" cy="52" r="22" fill="#e8b25a"/><circle cx="46" cy="52" r="22" fill="none" stroke="#c98f3c" stroke-width="3"/><circle cx="38" cy="45" r="3.5" fill="#7a4a2e"/><circle cx="52" cy="42" r="3" fill="#7a4a2e"/><circle cx="48" cy="56" r="3.5" fill="#7a4a2e"/><circle cx="36" cy="59" r="2.5" fill="#7a4a2e"/><circle cx="58" cy="57" r="3" fill="#7a4a2e"/><circle cx="68" cy="32" r="9" fill="#fff"/><circle cx="68" cy="32" r="9" fill="none" stroke="#c98f3c" stroke-width="2.5"/>',
+  pain: '<path d="M22 62c0-17 12-28 28-28s28 11 28 28v5H22z" fill="#e8b25a"/><path d="M36 44l6 9M48 40l6 9M60 44l6 9" stroke="#ffe7a3" stroke-width="3.5" stroke-linecap="round"/><rect x="22" y="63" width="56" height="7" rx="3.5" fill="#c98f3c"/>',
+  fromage: '<path d="M20 62 72 38v24z" fill="#ffd45e"/><path d="M20 62 72 38l-8-5-44 25z" fill="#ffe7a3"/><path d="M20 62h52v8H20z" fill="#f0bb3a"/><circle cx="52" cy="54" r="4" fill="#f0bb3a"/><circle cx="64" cy="49" r="3" fill="#f0bb3a"/><circle cx="40" cy="59" r="2.5" fill="#f0bb3a"/>',
+  legumes: '<path d="M30 70 52 36a6 6 0 0 1 10 6L38 74z" fill="#e98b2b"/><path d="M42 54l5 3M47 46l5 3" stroke="#c96f1c" stroke-width="2.5" stroke-linecap="round"/><path d="M58 36c-2-8 2-14 8-16M60 38c4-6 11-8 16-6M57 37c-6-4-8-10-6-15" stroke="#4f8a5c" stroke-width="4" fill="none" stroke-linecap="round"/>'
+};
+const MOTIF_RULES = [
+  ['coquille', /saint.?jacques|crevette|seiche/], ['viande', /boeuf|bourguignon|veau|ossobucco|kig ha|pot au feu|boulette|filet mignon|porc|andouille|agneau/], ['gratin', /gratin|aligot|truffade|parmentier|batonnets de pommes|gateau de pates/],
+  ['pates', /pates|spaghetti|fettuccine|tagliatelle|lasagne/], ['riz', /\briz\b|risotto/],
+  ['poisson', /poisson|morue|cabillaud|tarama|accras|tremble|saumon|thon/], ['poulet', /poulet|chapon|coq|canard|nugget|volaille|dinde/],
+  ['chocolat', /chocolat|brownie|negre|rose des sables/], ['crepe', /crepe|gaufre|beignet|bugne/], ['cookie', /cookie|sablee|gressin|biscuit/],
+  ['pain', /pain|pizza|filo|pasta|crozet/], ['fromage', /reblochon|fromage|raclette|fondue/], ['legumes', /poireau|legume|guacamole|carotte/]
+];
+const BGS = ['#ffd9c7', '#ffe7a3', '#bfe6d6', '#f9d4dc', '#d6e6f5'];
+function illuFor(r) {
+  if (!r) return illu('Plat');
+  const t = norm(r.title || ''); let m = null;
+  if (!['Boisson', 'Soupe'].includes(r.cat)) for (const [k, re] of MOTIF_RULES) if (re.test(t)) { m = k; break; }
+  if (!m) return illu(r.cat);
+  let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${BGS[h % BGS.length]}"/>${MOTIF[m]}</svg>`;
+}
+const photo = r => r && r.photo ? `<img src="${esc(r.photo)}" alt="">` : illuFor(r);
 
 /* ---------- Stockage (même base que la V1) ---------- */
 let db = null;
@@ -145,7 +176,7 @@ const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Da
 
 /* ---------- Interface commune ---------- */
 let toastT = 0, toastFn = null;
-function toast(msg, undo) { $('#toastTx').textContent = msg; $('#toastBtn').hidden = !undo; toastFn = undo || null; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; toastFn = null; }, undo ? 6000 : 2600); }
+function toast(msg, undo, label) { $('#toastTx').textContent = msg; $('#toastBtn').textContent = label || 'Annuler'; $('#toastBtn').hidden = !undo; toastFn = undo || null; $('#toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; toastFn = null; }, undo ? 6000 : 2600); }
 $('#toastBtn').addEventListener('click', () => { if (toastFn) toastFn(); toastFn = null; $('#toast').hidden = true; });
 let modalDone = null;
 function openModal(html) { $('#sheet').innerHTML = html; $('#modal').hidden = false; const f = $('#sheet').querySelector('select,input,button'); if (f) f.focus(); }
@@ -373,7 +404,7 @@ layer.addEventListener('click', async e => {
   if (a === 'cookclose') { releaseWake(); return openRecipe(r.id, parts, true); }
   if (a === 'prev') return openCook(stepI - 1);
   if (a === 'nextstep') return openCook(stepI + 1);
-  if (a === 'finish') { releaseWake(); openRecipe(r.id, parts, true); return toast('Bon appétit !'); }
+  if (a === 'finish') { releaseWake(); openRecipe(r.id, parts, true); return r.photo ? toast('Bon appétit !') : toast('Bon appétit ! Une photo du plat ?', () => { photoFor = r.id; $('#quickPhoto').click(); }, 'Photo'); }
   if (a === 'fav') { r.fav = !r.fav; save('recipes'); return openRecipe(r.id, parts, true); }
   if (a === 'minus' && parts > 1) { parts--; return openRecipe(r.id, parts, true); }
   if (a === 'plus') { parts++; return openRecipe(r.id, parts, true); }
@@ -409,7 +440,7 @@ function openEditor(r, draft) {
       <label class="l">Convient pour</label><div class="checks"><label><input type="checkbox" id="fGluten"${d.flags && d.flags.gluten ? ' checked' : ''}>Sans gluten</label><label><input type="checkbox" id="fLactose"${d.flags && d.flags.lactose ? ' checked' : ''}>Sans lactose</label></div>
       <p class="hint">« Végétarien » et « sans porc » sont détectés tout seuls à partir des ingrédients.</p>
       <label class="l">Équipement nécessaire</label><div class="chips wrapc">${EQUIP.map(x => `<button type="button" class="chip" data-a="chipEq" data-eq="${esc(x)}" aria-pressed="${(d.equip || []).includes(x)}">${esc(x)}</button>`).join('')}</div>
-      <label class="l" for="fPhoto">Photo</label><div class="photoBox"><div class="ph" id="phPrev">${draftPhoto ? `<img src="${esc(draftPhoto)}" alt="Aperçu">` : illu(d.cat)}</div><div><input id="fPhoto" type="file" accept="image/*"><p class="hint">Recadrée en rond et légèrement retouchée.</p>${draftPhoto ? '<button type="button" class="btn ghost" data-a="photoDel" style="margin-top:6px">Retirer la photo</button>' : ''}</div></div>
+      <label class="l" for="fPhoto">Photo</label><div class="photoBox"><div class="ph" id="phPrev">${draftPhoto ? `<img src="${esc(draftPhoto)}" alt="Aperçu">` : illuFor(d)}</div><div><input id="fPhoto" type="file" accept="image/*"><p class="hint">Recadrée en rond et légèrement retouchée.</p>${draftPhoto ? '<button type="button" class="btn ghost" data-a="photoDel" style="margin-top:6px">Retirer la photo</button>' : ''}</div></div>
     </form></div>`, 'edit');
   $('#fCat').addEventListener('change', () => { if (!draftPhoto) $('#phPrev').innerHTML = illu($('#fCat').value); });
   $('#fPhoto').addEventListener('change', async e => { const file = e.target.files[0]; if (!file) return; try { draftPhoto = await compress(file); $('#phPrev').innerHTML = `<img src="${esc(draftPhoto)}" alt="Aperçu">`; } catch (err) { toast('Image illisible'); } });
@@ -594,4 +625,10 @@ async function start(data) {
   try { if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+/* ---------- Photo rapide après la cuisine ---------- */
+let photoFor = null;
+$('#quickPhoto').addEventListener('change', async e => {
+  const file = e.target.files[0], r = S.recipes.find(x => x.id === photoFor); e.target.value = ''; if (!file || !r) return;
+  try { r.photo = await compress(file); r.updated = Date.now(); save('recipes'); render(); if (openId === r.id) openRecipe(r.id, parts, true); toast('Photo ajoutée'); } catch (err) { toast('Image illisible'); }
+});
 }
