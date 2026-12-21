@@ -130,8 +130,8 @@ textarea{width:100%;min-height:90px;border:1.5px solid #d7e7e0;border-radius:14p
 #impFile{max-width:100%;font-size:15px}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:600px;height:calc(var(--navH) + var(--safeB));padding:8px 10px var(--safeB);background:var(--teal);border-radius:26px 26px 0 0;display:flex;gap:4px;align-items:flex-start;z-index:5;box-shadow:0 -4px 18px rgba(20,70,60,.12)}
-nav.tabs a{flex:1;height:52px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.6);text-decoration:none;font-weight:500;font-size:12px}
-nav.tabs a[aria-current=page]{background:var(--butter);color:var(--teal);font-weight:800;font-size:12.5px}
+nav.tabs a{flex:1;height:52px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.72);text-decoration:none;font-weight:600;font-size:12px}
+nav.tabs a[aria-current=page]{background:var(--butter);color:var(--teal);font-weight:700}
 nav.tabs svg{width:22px;height:22px}
 nav.tabs a span{display:block;line-height:1}
 
@@ -237,12 +237,11 @@ nav.tabs a span{display:block;line-height:1}
 .ings li.rm span{text-decoration:line-through;padding:8px 0 8px 34px}
 .ings li.rm em{font-style:normal;font-size:12px;background:var(--chip);border-radius:999px;padding:2px 8px}
 
-/* marque (logo A) */
-.brand{display:flex;align-items:center;gap:11px;margin:0 0 16px;line-height:1}
-.brand img{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 2.5px var(--butter),0 4px 12px rgba(0,0,0,.22)}
-.brand b{font-weight:800;font-size:25px;color:#fff;letter-spacing:-.2px}
-.brand i{font-family:Pacifico,'Brush Script MT',cursive;font-style:normal;font-size:27px;color:var(--butter);margin-left:1px;position:relative;top:-1px}
-
-/* titre d'écran lu par les lecteurs d'écran seulement : l'onglet actif suffit visuellement */
-.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.band .brand{margin-bottom:12px}
+/* marque (logo A) + titre d'écran à droite */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;line-height:1}
+.brand .logo{display:flex;align-items:center;gap:9px;min-width:0}
+.brand img{width:34px;height:34px;border-radius:10px;flex:none;box-shadow:0 0 0 2.5px var(--butter),0 4px 12px rgba(0,0,0,.22)}
+.brand b{font-weight:800;font-size:21px;color:#fff;letter-spacing:-.2px;white-space:nowrap}
+.brand i{font-family:Pacifico,'Brush Script MT',cursive;font-style:normal;font-size:23px;color:var(--butter);position:relative;top:-1px;white-space:nowrap}
+.brand h1.pt{margin:0;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);padding:7px 12px;border-radius:999px;white-space:nowrap;flex:none;line-height:1.1}
+@media (max-width:360px){.brand b{font-size:18px}.brand i{font-size:20px}.brand h1.pt{font-size:13px;padding:6px 10px}}
