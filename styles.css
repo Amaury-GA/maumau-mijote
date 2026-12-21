@@ -224,8 +224,15 @@ nav.tabs a span{display:block;line-height:1}
 .wday:first-of-type{margin-top:10px}
 .wday select{min-height:40px;border:1.5px solid #d7e7e0;border-radius:12px;padding:0 8px;background:#fbfdfc;font-size:14px}
 .wday.off b{color:var(--mute);font-weight:500}
-.wday .chip{font-size:13px;padding:0 10px;min-height:36px}
-.wday .chip:disabled{opacity:.35}
+.wday{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto}
+.wday select{min-width:0;width:100%}
+.box{display:flex;align-items:center;gap:4px}
+.box button{width:32px;height:32px;border-radius:50%;border:0;background:var(--chip);font-size:18px;font-weight:700;color:var(--ink,#1d2b27)}
+.box button.plus{background:var(--teal);color:#fff}
+.box button:disabled{opacity:.3}
+.box span{display:flex;flex-direction:column;align-items:center;min-width:46px;line-height:1.05}
+.box b{font-size:16px}.box small{font-size:11px;color:var(--mute)}
+.box.dis span{opacity:.35}
 .ings li.rm{color:var(--mute);justify-content:space-between}
 .ings li.rm span{text-decoration:line-through;padding:8px 0 8px 34px}
 .ings li.rm em{font-style:normal;font-size:12px;background:var(--chip);border-radius:999px;padding:2px 8px}
