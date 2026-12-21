@@ -1,10 +1,10 @@
 // Service worker : permet d'ouvrir l'appli sans connexion.
 // Changez VERSION à chaque mise à jour des fichiers pour forcer le rafraîchissement.
-const VERSION = 'maumau-mijote-v10';
+const VERSION = 'maumau-mijote-v11';
 const FILES = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -14,8 +14,10 @@ self.addEventListener('activate', e => {
 // Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Les fichiers de l'appli sont toujours revérifiés auprès du serveur (pas de copie périmée du cache HTTP).
+  const same = new URL(e.request.url).origin === location.origin;
   e.respondWith(
-    fetch(e.request)
+    fetch(same ? new Request(e.request, { cache: 'no-cache' }) : e.request)
       .then(res => {
         if (res.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes('fonts.g'))) {
           const copy = res.clone();
