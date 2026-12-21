@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&text=mijote&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 
@@ -39,6 +39,7 @@
         <h2 id="menuCount">Aucun repas prévu</h2>
         <button class="btn teal small" id="menuAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>
       </div>
+      <p id="menuMix" class="mix"></p>
       <div id="menuList" class="stack"></div>
       <button class="btn ghost full" id="menuFill" hidden>Compléter au hasard</button>
     </div>
@@ -87,6 +88,9 @@
       <div class="card overlap" id="people"></div>
       <h3>Ma semaine type</h3>
       <div class="card" id="week"></div>
+      <h3>Jours de courses</h3>
+      <p class="small mute" style="margin:-4px 0 8px">Le poisson frais et la viande hachée sont placés dans les 2 jours qui suivent.</p>
+      <div class="chips wrapc" id="shopDays"></div>
       <h3>Régime</h3><div class="chips wrapc" id="diets"></div>
       <h3>À retirer des recettes</h3>
       <p class="small mute" style="margin:-4px 0 8px">Barrés dans les fiches et jamais ajoutés aux courses. La recette reste proposée.</p>
@@ -134,6 +138,6 @@
 <input type="file" id="quickPhoto" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" hidden role="status"><span id="toastTx"></span><button id="toastBtn" hidden>Annuler</button></div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
