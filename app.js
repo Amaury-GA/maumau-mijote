@@ -666,7 +666,10 @@ async function start(data) {
   show(location.hash.slice(1) || 'menu');
   if (data && data.ed) openEditor(data.ed.id ? S.recipes.find(x => x.id === data.ed.id) || null : null, data.ed.v);
   window.claude?.hot?.snapshot?.(() => ({ ed: layerKind === 'edit' && $('#fTitle') ? { id: editing && editing.id, v: readForm() } : null }));
-  try { if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }); } catch (e) { }
+  try { if ('serviceWorker' in navigator && isSecureContext) { const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+    // Une nouvelle version vient de prendre la main : on recharge une fois pour que la page et sa mise en forme soient de la même version.
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }); } } catch (e) { }
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 /* ---------- Photo rapide après la cuisine ---------- */

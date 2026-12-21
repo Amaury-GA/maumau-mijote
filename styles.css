@@ -245,3 +245,5 @@ nav.tabs a span{display:block;line-height:1}
 .brand i{font-family:Pacifico,'Brush Script MT',cursive;font-style:normal;font-size:23px;color:var(--butter);position:relative;top:-1px;white-space:nowrap}
 .brand h1.pt{margin:0;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);padding:7px 12px;border-radius:999px;white-space:nowrap;flex:none;line-height:1.1}
 @media (max-width:360px){.brand b{font-size:18px}.brand i{font-size:20px}.brand h1.pt{font-size:13px;padding:6px 10px}}
+
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
