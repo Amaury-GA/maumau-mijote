@@ -254,3 +254,6 @@ nav.tabs a span{display:block;line-height:1}
 .vote{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}
 .vote button{border:0;background:var(--chip);border-radius:999px;min-width:40px;height:32px;font-size:16px;filter:grayscale(.6);opacity:.75}
 .vote button[aria-pressed=true]{background:var(--butter);filter:none;opacity:1;box-shadow:inset 0 0 0 2px var(--teal)}
+.wd{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.vchip{border:1.5px dashed #c9ddd5;background:transparent;color:var(--mute);border-radius:999px;font-size:12px;padding:3px 9px;min-height:28px;white-space:nowrap}
+.vchip.on{border:1.5px solid #8cc9a8;background:#e3f4ea;color:#2f6b4c;font-weight:600}

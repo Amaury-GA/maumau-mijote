@@ -22,9 +22,13 @@ const I = {
 const CATS = ['Entrée', 'Plat', 'Soupe', 'Dessert', 'Apéro', 'Boisson', 'Base', 'Autre'];
 const MAIN_CATS = ['Plat', 'Soupe', 'Entrée', 'Autre'];
 const EQUIP = ['Four', 'Plaques', 'Micro-ondes', 'Robot cuiseur', 'Friteuse à air', 'Mixeur', 'Barbecue', 'Appareil à raclette', 'Gaufrier'];
-const TAGS = [['pates', 'Pâtes rapides'], ['plaisir', 'Repas plaisir']];
-const DTYPES = [['off', 'Libre'], ['std', 'Repas'], ['pates', 'Pâtes'], ['plaisir', 'Plaisir']];
-const inferTags = t => { t = norm(t); const o = []; if (/\b(pates|spaghetti|tagliatelle|fettuccine|gnocchi|macaroni|penne|coquillette)/.test(t) && !/lasagne|gratin|cannelloni/.test(t)) o.push('pates'); if (/croque|burger|pizza|tarte flambee|raclette|mont d.or|hot.dog|galette|gaufre|tartine|chausson|tourte|soleil/.test(t)) o.push('plaisir'); return o; };
+const TAGS = [['pates', 'Pâtes rapides'], ['gnocchis', 'Gnocchis'], ['plaisir', 'Repas plaisir']];
+const DTYPES = [['off', 'Libre'], ['std', 'Repas'], ['pates', 'Pâtes'], ['gnocchis', 'Gnocchis'], ['plaisir', 'Plaisir']];
+// Soirs sans viande : '' = pas de contrainte, 'nomeat' = ni viande ni charcuterie (poisson accepté), 'vege' = ni viande ni poisson
+const VEG = [['', 'Viande ok'], ['nomeat', 'Sans viande'], ['vege', 'Végétarien']];
+const DTYPE_LBL = { pates: 'pâtes rapides', gnocchis: 'gnocchis', plaisir: 'repas plaisir' };
+const dayLbl = c => [DTYPE_LBL[c.type], c.veg === 'nomeat' ? 'sans viande' : c.veg === 'vege' ? 'végétarien' : ''].filter(Boolean).join(', ');
+const inferTags = t => { t = norm(t); const o = []; if (/gnocchi|knepfle|knoepfle/.test(t)) o.push('gnocchis'); else if (/\b(pates|spaghetti|tagliatelle|fettuccine|macaroni|penne|coquillette)/.test(t) && !/lasagne|gratin|cannelloni/.test(t)) o.push('pates'); if (/croque|burger|pizza|tarte flambee|raclette|mont d.or|hot.dog|galette|gaufre|tartine|chausson|tourte|soleil/.test(t)) o.push('plaisir'); return o; };
 const DIETS = [['vege', 'Végétarien'], ['porc', 'Sans porc'], ['gluten', 'Sans gluten'], ['lactose', 'Sans lactose']];
 const PORK = ['porc', 'lardon', 'jambon', 'bacon', 'chorizo', 'saucisse', 'saucisson', 'rillette', 'pancetta', 'coppa', 'lard ', 'lard,', 'chipolata', 'andouille', 'boudin'];
 const MEAT = [...PORK, 'poulet', 'boeuf', 'veau', 'agneau', 'dinde', 'canard', 'viande', 'steak', 'hache', 'volaille', 'lapin', 'merguez', 'escalope', 'poisson', 'saumon', 'thon', 'cabillaud', 'crevette', 'moule', 'colin', 'sardine', 'anchois', 'truite', 'calamar', 'gambas', 'noix de saint-jacques'];
@@ -127,6 +131,8 @@ const S = { recipes: [], shop: [], plan: {}, foyer: { ...DEF_FOYER } };
 const save = k => dbPut(k, S[k]);
 
 const isSub = l => /:\s*$/.test(l) && l.length <= 60 && !/^\s*[\d½¼¾]/.test(l);
+// Les gnocchis étaient rangés avec les pâtes : on les déplace vers leur propre type
+const migTags = (tags, title) => tags.includes('pates') && !tags.includes('gnocchis') && /gnocchi|knepfle|knoepfle/.test(norm(title)) ? tags.map(t => t === 'pates' ? 'gnocchis' : t) : tags;
 function cleanRecipe(r) {
   return {
     id: String(r.id || uid()), title: String(r.title || 'Sans titre'), cat: CATS.includes(r.cat) ? r.cat : 'Autre',
@@ -136,7 +142,7 @@ function cleanRecipe(r) {
     notes: String(r.notes || ''), photo: /^data:image\//.test(r.photo || '') ? r.photo : '', fav: !!r.fav,
     flags: { gluten: !!(r.flags && r.flags.gluten), lactose: !!(r.flags && r.flags.lactose) },
     equip: (Array.isArray(r.equip) ? r.equip : guessEquip(r.steps || [])).filter(e => EQUIP.includes(e)),
-    tags: (Array.isArray(r.tags) ? r.tags : inferTags(String(r.title || ''))).filter(t => TAGS.some(x => x[0] === t)),
+    tags: migTags(Array.isArray(r.tags) ? r.tags : inferTags(String(r.title || '')), String(r.title || '')).filter(t => TAGS.some(x => x[0] === t)),
     created: +r.created || Date.now(), updated: +r.updated || Date.now()
   };
 }
@@ -157,6 +163,9 @@ function guessEquip(steps) {
 /* ---------- Règles du foyer ---------- */
 const ingText = r => norm(r.ingredients.join(' | ') + ' |');
 const isVege = r => { const t = ' ' + ingText(r); return !MEAT.some(k => t.includes(' ' + k)); };
+const FISH = ['poisson', 'saumon', 'thon', 'cabillaud', 'crevette', 'moule', 'colin', 'sardine', 'anchois', 'truite', 'calamar', 'gambas', 'noix de saint-jacques'];
+const isNoMeat = r => { const t = ' ' + ingText(r); return !MEAT.some(k => !FISH.includes(k) && t.includes(' ' + k)); };
+const vegOk = (r, v) => v === 'vege' ? isVege(r) : v === 'nomeat' ? isNoMeat(r) : true;
 const hasPork = r => { const t = ' ' + ingText(r); return PORK.some(k => t.includes(' ' + k)); };
 function compatible(r) {
   const f = S.foyer;
@@ -237,7 +246,7 @@ function renderMenu() {
     const tags = ['#ffd9c7', '#ffe7a3', '#bfe6d6', '#f9d4dc'];
     $('#menuList').innerHTML = E.map((e, i) => `<div class="meal">
       <button class="ph" data-a="open" data-s="${esc(e.slot)}" aria-label="Ouvrir ${esc(e.r.title)}">${photo(e.r)}</button>
-      <div class="tx"><span class="tag" style="background:${tags[i % 4]}">${e.dname} ${e.meal}${e.meal === 'soir' && dayConf(e.date).type === 'pates' ? ' · pâtes' : e.meal === 'soir' && dayConf(e.date).type === 'plaisir' ? ' · plaisir' : ''}${e.meal === 'soir' && dayConf(e.date).box ? ' · +' + boxTxt(dayConf(e.date).box) : ''}</span>
+      <div class="tx"><span class="tag" style="background:${tags[i % 4]}">${e.dname} ${e.meal}${e.meal === 'soir' && dayLbl(dayConf(e.date)) ? ' · ' + dayLbl(dayConf(e.date)) : ''}${e.meal === 'soir' && dayConf(e.date).box ? ' · +' + boxTxt(dayConf(e.date).box) : ''}</span>
         <button class="t" data-a="open" data-s="${esc(e.slot)}">${esc(e.r.title)}</button>
         <p class="i">${esc(e.r.ingredients.filter(l => !isSub(l)).slice(0, 4).map(l => parseLine(l).name).filter(Boolean).join(', '))}</p>
         <div class="acts"><button class="pill" data-a="swap" data-s="${esc(e.slot)}">${SVG(I.swap)}Remplacer</button><button class="pill" data-a="parts" data-s="${esc(e.slot)}">${e.parts} parts</button><button class="pill ic" data-a="del" data-s="${esc(e.slot)}" aria-label="Retirer ${esc(e.r.title)} du menu">${SVG(I.trash)}</button></div>
@@ -249,9 +258,9 @@ function renderMenu() {
   $('#menuFill').hidden = !(E.length && plannedDays().some(p => !S.plan[p.slot]) && S.recipes.length);
   $('#menuShop').hidden = !E.length || view !== 'menu';
 }
-function candidates(excludeIds, type) {
-  const base = S.recipes.filter(r => MAIN_CATS.includes(r.cat) && compatible(r) && !excludeIds.has(r.id));
-  if (type === 'pates' || type === 'plaisir') return base.filter(r => (r.tags || []).includes(type));
+function candidates(excludeIds, type, veg) {
+  const base = S.recipes.filter(r => MAIN_CATS.includes(r.cat) && compatible(r) && !excludeIds.has(r.id) && vegOk(r, veg));
+  if (type === 'pates' || type === 'gnocchis' || type === 'plaisir') return base.filter(r => (r.tags || []).includes(type));
   const plain = base.filter(r => !(r.tags || []).length);
   return plain.length ? plain : base;
 }
@@ -323,8 +332,8 @@ function fillWeek() {
   const used = new Set(weekEntries().map(e => e.r.id)); let added = 0; const miss = [];
   for (const p of plannedDays()) {
     if (S.plan[p.slot]) continue;
-    const r = best(candidates(used, p.c.type), p.dt, weekCtx());
-    if (!r) { miss.push(dayName(p.dt) + (p.c.type === 'pates' ? ' (pâtes rapides)' : p.c.type === 'plaisir' ? ' (repas plaisir)' : '')); continue; }
+    const r = best(candidates(used, p.c.type, p.c.veg), p.dt, weekCtx());
+    if (!r) { miss.push(dayName(p.dt) + (dayLbl(p.c) ? ' (' + dayLbl(p.c) + ')' : '')); continue; }
     S.plan[p.slot] = { id: r.id, parts: partsFor(p.dt) }; used.add(r.id); added++;
   }
   save('plan'); renderMenu();
@@ -340,7 +349,7 @@ $('#menuList').addEventListener('click', async e => {
   if (a === 'open') return openRecipe(entry.id, entry.parts);
   if (a === 'swap') {
     const used = new Set(weekEntries().map(x => x.r.id));
-    const sd = fromYmd(slot.split('|')[0]), r = best(candidates(used, slot.endsWith('soir') ? dayConf(sd).type : 'std'), sd, weekCtx(slot));
+    const sd = fromYmd(slot.split('|')[0]), r = best(slot.endsWith('soir') ? candidates(used, dayConf(sd).type, dayConf(sd).veg) : candidates(used, 'std'), sd, weekCtx(slot));
     if (!r) return toast('Pas d\'autre recette compatible disponible');
     const old = { ...entry }; S.plan[slot] = { id: r.id, parts: entry.parts }; save('plan'); renderMenu();
     toast('Remplacé par ' + r.title, () => { S.plan[slot] = old; save('plan'); renderMenu(); });
@@ -525,7 +534,7 @@ function openEditor(r, draft) {
       <label class="l" for="fNotes">Notes</label><textarea id="fNotes" style="min-height:80px" placeholder="Astuces, variantes, accompagnement…">${esc(d.notes)}</textarea>
       <label class="l">Convient pour</label><div class="checks"><label><input type="checkbox" id="fGluten"${d.flags && d.flags.gluten ? ' checked' : ''}>Sans gluten</label><label><input type="checkbox" id="fLactose"${d.flags && d.flags.lactose ? ' checked' : ''}>Sans lactose</label></div>
       <p class="hint">« Végétarien » et « sans porc » sont détectés tout seuls à partir des ingrédients.</p>
-      <label class="l">Pour quels soirs</label><div class="chips wrapc">${TAGS.map(([k, l]) => `<button type="button" class="chip" data-a="chipEq" data-tag="${k}" aria-pressed="${(d.tags || []).includes(k)}">${l}</button>`).join('')}</div><p class="hint">Utilisé pour remplir les soirs « pâtes rapides » et « repas plaisir » de votre semaine.</p>
+      <label class="l">Pour quels soirs</label><div class="chips wrapc">${TAGS.map(([k, l]) => `<button type="button" class="chip" data-a="chipEq" data-tag="${k}" aria-pressed="${(d.tags || []).includes(k)}">${l}</button>`).join('')}</div><p class="hint">Utilisé pour remplir les soirs « pâtes », « gnocchis » et « plaisir » de votre semaine.</p>
       <label class="l">Équipement nécessaire</label><div class="chips wrapc">${EQUIP.map(x => `<button type="button" class="chip" data-a="chipEq" data-eq="${esc(x)}" aria-pressed="${(d.equip || []).includes(x)}">${esc(x)}</button>`).join('')}</div>
       <label class="l" for="fPhoto">Photo</label><div class="photoBox"><div class="ph" id="phPrev">${draftPhoto ? `<img src="${esc(draftPhoto)}" alt="Aperçu">` : illuFor(d)}</div><div><input id="fPhoto" type="file" accept="image/*"><p class="hint">Recadrée en rond et légèrement retouchée.</p>${draftPhoto ? '<button type="button" class="btn ghost" data-a="photoDel" style="margin-top:6px">Retirer la photo</button>' : ''}</div></div>
     </form></div>`, 'edit');
@@ -645,8 +654,8 @@ function renderFoyer() {
   const f = S.foyer;
   const w = f.week, order = [0, 1, 2, 3, 4, 5, 6].map(i => (w.start + i) % 7), dn = i => DAYS[(i + 6) % 7];
   $('#week').innerHTML = `<div class="row between center wrap gap8"><span class="small mute">La semaine commence le</span><span class="chips">${[[1, 'Lundi'], [0, 'Dimanche'], [6, 'Samedi']].map(([k, l]) => `<button class="chip" data-ws="${k}" aria-pressed="${w.start === k}">${l}</button>`).join('')}</span></div>` +
-    order.map(i => { const c = w.days[i]; return `<div class="wday${c.type === 'off' ? ' off' : ''}"><b>${dn(i)} soir</b><select data-wd="${i}" aria-label="${dn(i)} soir">${DTYPES.map(([k, l]) => `<option value="${k}"${c.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select><span class="box${c.type === 'off' ? ' dis' : ''}"><button data-box="${i}" data-d="-1" aria-label="Une gamelle de moins le ${dn(i)}"${c.type === 'off' || !c.box ? ' disabled' : ''}>−</button><span><b>${c.box}</b><small>gamelle${c.box > 1 ? 's' : ''}</small></span><button class="plus" data-box="${i}" data-d="1" aria-label="Une gamelle de plus le ${dn(i)}"${c.type === 'off' ? ' disabled' : ''}>+</button></span></div>`; }).join('') +
-    `<p class="small mute" style="margin:10px 0 0">${Object.values(w.days).filter(x => x.type !== 'off').length} soirs prévus · ${people()} parts par repas + ${Object.values(w.days).filter(x => x.type !== 'off').reduce((a, x) => a + x.box, 0)} gamelles sur la semaine.</p>`;
+    order.map(i => { const c = w.days[i]; return `<div class="wday${c.type === 'off' ? ' off' : ''}"><span class="wd"><b>${dn(i)} soir</b>${c.type === 'off' ? '' : `<button class="vchip${c.veg ? ' on' : ''}" data-veg="${i}" aria-label="${dn(i)} : ${(VEG.find(v => v[0] === (c.veg || '')) || VEG[0])[1]}, toucher pour changer">${(VEG.find(v => v[0] === (c.veg || '')) || VEG[0])[1]}</button>`}</span><select data-wd="${i}" aria-label="${dn(i)} soir">${DTYPES.map(([k, l]) => `<option value="${k}"${c.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select><span class="box${c.type === 'off' ? ' dis' : ''}"><button data-box="${i}" data-d="-1" aria-label="Une gamelle de moins le ${dn(i)}"${c.type === 'off' || !c.box ? ' disabled' : ''}>−</button><span><b>${c.box}</b><small>gamelle${c.box > 1 ? 's' : ''}</small></span><button class="plus" data-box="${i}" data-d="1" aria-label="Une gamelle de plus le ${dn(i)}"${c.type === 'off' ? ' disabled' : ''}>+</button></span></div>`; }).join('') +
+    `<p class="small mute" style="margin:10px 0 0">${Object.values(w.days).filter(x => x.type !== 'off').length} soirs prévus · ${people()} parts par repas + ${Object.values(w.days).filter(x => x.type !== 'off').reduce((a, x) => a + x.box, 0)} gamelles sur la semaine.<br>Touchez « Viande ok » sous un soir pour le passer en « Sans viande » (poisson accepté) puis « Végétarien » (ni viande ni poisson).</p>`;
   $('#shopDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button class="chip" data-sd="${d}" aria-pressed="${f.shopDays.includes(d)}">${DAYS[(d + 6) % 7].slice(0, 3)}.</button>`).join('');
   $('#removeList').innerHTML = (f.remove || []).map((d, i) => `<button class="chip no" data-rm="${i}" aria-label="Ne plus retirer ${esc(d)}">${esc(d)} ×</button>`).join('') || '<p class="small mute">Aucun.</p>';
   $('#people').innerHTML = [['adults', 'Adultes', '#ffd9c7'], ['kids', 'Enfants', '#ffe7a3']].map(([k, l, bg]) => `<div class="person"><span class="l"><i style="background:${bg}">${SVG(k === 'perWeek' ? I.pot : I.person)}</i>${l}</span><span class="stepper"><button data-k="${k}" data-d="-1" aria-label="Moins">−</button><b>${f[k]}</b><button class="plus" data-k="${k}" data-d="1" aria-label="Plus">+</button></span></div>`).join('');
@@ -673,6 +682,7 @@ $('#week').addEventListener('click', e => {
   }
   saveFoyer();
 });
+$('#week').addEventListener('click', e => { const b = e.target.closest('[data-veg]'); if (!b) return; const d = S.foyer.week.days[+b.dataset.veg], k = VEG.findIndex(v => v[0] === (d.veg || '')); d.veg = VEG[(k + 1) % VEG.length][0]; saveFoyer(); });
 $('#week').addEventListener('change', e => { const s2 = e.target.closest('[data-wd]'); if (!s2) return; const d = S.foyer.week.days[+s2.dataset.wd]; d.type = s2.value; if (d.type === 'off') d.box = 0; saveFoyer(); });
 $('#shopDays').addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (!b) return; const d = +b.dataset.sd, a = S.foyer.shopDays; S.foyer.shopDays = a.includes(d) ? a.filter(x => x !== d) : [...a, d]; saveFoyer(); });
 $('#removeList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; S.foyer.remove.splice(+b.dataset.rm, 1); saveFoyer(); });
@@ -711,7 +721,7 @@ async function doImport(replace) {
 $('#impMerge').addEventListener('click', () => doImport(false));
 $('#impReplace').addEventListener('click', () => doImport(true));
 function migratePlan(p) { const out = {}; if (p && typeof p === 'object') for (const [k, v] of Object.entries(p)) { if (!/^\d{4}-\d\d-\d\d\|(midi|soir)$/.test(k)) continue; if (typeof v === 'string') out[k] = { id: v, parts: null }; else if (v && v.id) out[k] = { id: String(v.id), parts: +v.parts || null }; } return out; }
-function cleanWeek(w) { const d = DEF_WEEK(); if (!w || typeof w !== 'object') return d; const start = [0, 1, 6].includes(+w.start) ? +w.start : 1; const days = {}; for (let i = 0; i < 7; i++) { const x = (w.days || {})[i] || d.days[i]; days[i] = { type: DTYPES.some(t => t[0] === x.type) ? x.type : 'std', box: x.box === true ? 1 : Math.max(0, Math.min(6, Math.round(+x.box) || 0)) }; } return { start, days }; }
+function cleanWeek(w) { const d = DEF_WEEK(); if (!w || typeof w !== 'object') return d; const start = [0, 1, 6].includes(+w.start) ? +w.start : 1; const days = {}; for (let i = 0; i < 7; i++) { const x = (w.days || {})[i] || d.days[i]; days[i] = { type: DTYPES.some(t => t[0] === x.type) ? x.type : 'std', veg: VEG.some(v => v[0] && v[0] === x.veg) ? x.veg : '', box: x.box === true ? 1 : Math.max(0, Math.min(6, Math.round(+x.box) || 0)) }; } return { start, days }; }
 function cleanFoyer(f) { return { adults: Math.max(1, +f.adults || 2), kids: Math.max(0, +f.kids || 0), diets: (f.diets || []).filter(k => DIETS.some(d => d[0] === k)), dislikes: (f.dislikes || []).map(String).filter(Boolean), remove: (f.remove || []).map(String).filter(Boolean), shopDays: (Array.isArray(f.shopDays) ? f.shopDays : [6]).map(Number).filter(d => d >= 0 && d <= 6), equip: (f.equip || []).filter(e => EQUIP.includes(e)), perWeek: Math.min(14, Math.max(1, +f.perWeek || 5)), week: cleanWeek(f.week) }; }
 
 /* ---------- Exemples (premier lancement seulement) ---------- */

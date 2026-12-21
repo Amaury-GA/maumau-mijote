@@ -1,7 +1,7 @@
 // Service worker : permet d'ouvrir l'appli sans connexion.
 // Changez VERSION à chaque mise à jour des fichiers pour forcer le rafraîchissement.
-const VERSION = 'maumau-mijote-v16';
-const FILES = ['./', './index.html', './styles.css?v=16', './app.js?v=16', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const VERSION = 'maumau-mijote-v17';
+const FILES = ['./', './index.html', './styles.css?v=17', './app.js?v=17', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
