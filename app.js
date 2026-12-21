@@ -31,7 +31,7 @@ const dayLbl = c => [DTYPE_LBL[c.type], c.veg === 'nomeat' ? 'sans viande' : c.v
 const inferTags = t => { t = norm(t); const o = []; if (/gnocchi|knepfle|knoepfle/.test(t)) o.push('gnocchis'); else if (/\b(pates|spaghetti|tagliatelle|fettuccine|macaroni|penne|coquillette)/.test(t) && !/lasagne|gratin|cannelloni/.test(t)) o.push('pates'); if (/croque|burger|pizza|tarte flambee|raclette|mont d.or|hot.dog|galette|gaufre|tartine|chausson|tourte|soleil/.test(t)) o.push('plaisir'); return o; };
 const DIETS = [['vege', 'Végétarien'], ['porc', 'Sans porc'], ['gluten', 'Sans gluten'], ['lactose', 'Sans lactose']];
 const PORK = ['porc', 'lardon', 'jambon', 'bacon', 'chorizo', 'saucisse', 'saucisson', 'rillette', 'pancetta', 'coppa', 'lard ', 'lard,', 'chipolata', 'andouille', 'boudin'];
-const MEAT = [...PORK, 'poulet', 'boeuf', 'veau', 'agneau', 'dinde', 'canard', 'viande', 'steak', 'hache', 'volaille', 'lapin', 'merguez', 'escalope', 'poisson', 'saumon', 'thon', 'cabillaud', 'crevette', 'moule', 'colin', 'sardine', 'anchois', 'truite', 'calamar', 'gambas', 'noix de saint-jacques'];
+const MEAT = [...PORK, 'poulet', 'boeuf', 'veau', 'agneau', 'dinde', 'canard', 'viande', 'steak', 'volaille', 'lapin', 'merguez', 'escalope', 'poisson', 'saumon', 'thon', 'cabillaud', 'crevette', 'moule', 'colin', 'sardine', 'anchois', 'truite', 'calamar', 'gambas', 'noix de saint-jacques'];
 const RAYONS = [
   ['Fruits et légumes', '#ffd9c7'], ['Boucherie et poisson', '#f9d4dc'], ['Crèmerie', '#ffe7a3'], ['Boulangerie', '#f3dcc0'],
   ['Épicerie', '#bfe6d6'], ['Surgelés', '#d6e6f5'], ['Boissons', '#e5dcf3'], ['Autres', '#e3e8e6']
